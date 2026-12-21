@@ -7,7 +7,7 @@ Like moving house: the new house is furnished before the post is redirected, and
    it is registered there; "third-party" means it is registered elsewhere and the DNS is edited there instead.
 2. **Write down every DNS record as it is now** (a screenshot will do). MX and TXT records are e-mail: leave them alone.
 3. **Dante says yes to the new site** at its preview address.
-4. **GitHub first:** set `live` to true in `src/site.json`, run the tests, push. Then repo Settings > Pages > Custom domain > `lsdivisionevents.com` > Save. Verify the domain on the
+4. **GitHub first:** compare the old site with `src/` once more (anything he changed on Squarespace since 2026-12-21, the meetings above all, has to be carried over). Then set `live` to true in `src/site.json`, run the tests, push. Then repo Settings > Pages > Custom domain > `lsdivisionevents.com` > Save. Verify the domain on the
    account too (Settings > Pages > Verified domains; adds one TXT record). Doing this before the DNS stops anyone else
    claiming the address.
    **Check `dates.json` before the DNS:** `docs/dates.json` must be in the pushed site and list the coming meetings. Jarvis
