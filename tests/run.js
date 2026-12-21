@@ -1,0 +1,53 @@
+// node tests/run.js: builds the site, then checks what a visitor and the texting carriers need
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const { execFileSync } = require('child_process');
+
+const root = path.join(__dirname, '..');
+const docs = path.join(root, 'docs');
+execFileSync('node', [path.join(root, 'build.js')], { stdio: 'inherit' });
+const site = JSON.parse(fs.readFileSync(path.join(root, 'src/site.json'), 'utf8'));
+const old = Object.keys(site.moved);
+const files = fs.readdirSync(docs).filter((f) => f.endsWith('.html'));
+const real = files.filter((f) => !old.includes(f.slice(0, -5)));
+const html = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(docs, f), 'utf8')]));
+let n = 0;
+const test = (name, fn) => { fn(); n += 1; console.log(`ok  ${name}`); };
+const exists = (href) => {
+  const p = href.split('#')[0].slice(1) || 'index';
+  return fs.existsSync(path.join(docs, p)) || fs.existsSync(path.join(docs, `${p}.html`));
+};
+
+test('every page names the registered business in its footer (his texting approval depends on it)', () => {
+  for (const f of real) assert.match(html[f].split('<footer>')[1] || '', /© \d{4} D Reynolds Management INC/, f);
+});
+test('every page links his privacy policy and terms', () => {
+  for (const f of real) assert.ok(html[f].includes(site.privacy) && html[f].includes(site.terms), f);
+});
+test('the domain is his', () => assert.equal(fs.readFileSync(path.join(docs, 'CNAME'), 'utf8').trim(), 'lsdivisionevents.com'));
+test('every link and picture on the site exists', () => {
+  for (const f of files) for (const [, href] of html[f].matchAll(/(?:href|src)="(\/[^"]*)"/g)) assert.ok(exists(href), `${f}: ${href}`);
+});
+test('every outside link is a whole address', () => {
+  for (const f of real) for (const [, href] of html[f].matchAll(/href="([^"]*)"/g)) assert.match(href, /^(\/|#|https?:\/\/[\w.-]+\.\w+)/, `${f}: "${href}"`);
+});
+test('every address of the old site still answers', () => {
+  const was = ['getting-started', 'scripts-videos', 'storage-contact-information', 'welcome', 'test', 'key-events', 'key-events-meetings-gck', 'new-events', 'new-events-1', 'workshops', 'pricing-services', 'scripts-videos-audios', 'new-page-2', 'new-page-3', 's/wellness_mats_buying_guide.pdf'];
+  for (const p of was) assert.ok(exists(`/${p}`), p);
+  for (const to of Object.values(site.moved)) assert.ok(exists(to), to);
+});
+test('nothing loads from Squarespace, so his old plan can end', () => {
+  for (const f of files) assert.doesNotMatch(html[f], /squarespace|sqspcdn/i, f);
+});
+test("nothing of Rising Sun's", () => {
+  for (const f of files) assert.doesNotMatch(html[f], /rising ?sun|\bRSD\b/i, f);
+});
+test('every picture has words for people who can\'t see it', () => {
+  for (const f of real) for (const [tag] of html[f].matchAll(/<img[^>]*>/g)) assert.match(tag, /alt="[^"]+"/, `${f}: ${tag}`);
+});
+test('meeting times are Central, summer and winter', () => {
+  assert.ok(html['important-dates.html'].includes('datetime="2027-01-04T16:00:00.000Z"'));
+  assert.ok(html['important-dates.html'].includes('datetime="2027-05-11T16:00:00.000Z"'));
+});
+console.log(`${n} passed`);

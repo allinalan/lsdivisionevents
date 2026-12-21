@@ -1,0 +1,61 @@
+{
+ "domain": "lsdivisionevents.com",
+ "name": "LSD/GCK Events Teams",
+ "business": "D Reynolds Management INC",
+ "timeZone": "America/Chicago",
+ "privacy": "https://block.allinknifeguy.com/join/280d0879ba8747a8/privacy",
+ "terms": "https://block.allinknifeguy.com/join/280d0879ba8747a8/terms",
+ "teams": {
+  "key-lsd": "Key Events, Lone Star",
+  "key-gck": "Key Events, Gulf Coast",
+  "vjv": "V/JV/Freshmen",
+  "workshops": "Workshops"
+ },
+ "nav": [
+  [
+   "Important dates",
+   "/important-dates"
+  ],
+  [
+   "Getting started",
+   "/getting-started"
+  ],
+  [
+   "Scripts and videos",
+   "/scripts-videos"
+  ],
+  [
+   "Service and sales events",
+   "/service-sales-events"
+  ],
+  [
+   "Documents",
+   "/documents"
+  ],
+  [
+   "Storage and contacts",
+   "/storage-contact-information"
+  ],
+  [
+   "Workshop videos",
+   "/workshop-videos"
+  ],
+  [
+   "Mall program",
+   "/mall-program"
+  ]
+ ],
+ "moved": {
+  "welcome": "/",
+  "test": "/important-dates",
+  "key-events": "/important-dates",
+  "key-events-meetings-gck": "/important-dates",
+  "new-events": "/important-dates",
+  "new-events-1": "/important-dates",
+  "workshops": "/important-dates",
+  "scripts-videos-audios": "/service-sales-events",
+  "pricing-services": "/documents",
+  "new-page-2": "/workshop-videos",
+  "new-page-3": "/mall-program"
+ }
+}

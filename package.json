@@ -1,0 +1,1 @@
+{"name":"lsdivisionevents","private":true,"scripts":{"build":"node build.js","test":"node tests/run.js"}}
