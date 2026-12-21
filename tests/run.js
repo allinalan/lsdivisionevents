@@ -58,6 +58,16 @@ test('meeting times are Central, summer and winter', () => {
   assert.ok(html['key-events/index.html'].includes('data-end="2027-01-04T23:00:00.000Z"'));
   assert.ok(html['key-events-meetings-gck/index.html'].includes('data-end="2027-05-11T22:00:00.000Z"'));
 });
+test('dates.json gives Jarvis every meeting, and never its body', () => {
+  const dates = JSON.parse(fs.readFileSync(path.join(docs, 'dates.json'), 'utf8'));
+  assert.equal(dates.length, JSON.parse(fs.readFileSync(path.join(root, 'src/events.json'), 'utf8')).length);
+  for (const d of dates) {
+    assert.deepEqual(Object.keys(d), ['url', 'title', 'start', 'end', 'where']);
+    assert.ok(site.eventLists[d.url.split('/')[1]], d.url);
+    for (const t of [d.start, d.end]) assert.match(t, /^\d{4}-\d\d-\d\dT\d\d:\d\d$/, d.url);
+    assert.doesNotMatch(JSON.stringify(d), /zoom\.us|passcode|password|pwd=/i, d.url);
+  }
+});
 test("the menu is his: same words, same order", () => {
   assert.deepEqual(site.nav.map(([label]) => label), ['Important Dates', 'Getting Started', 'Scripts + Videos', 'Service & Sales Events', 'Documents + Resources', 'Storage & Contact Information', 'Workshop Videos', 'Mall Program']);
 });

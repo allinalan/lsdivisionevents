@@ -153,6 +153,9 @@ if (preview) {
     if (urls.has(`/${old}`)) throw new Error(`${old} is both a page and an old address`);
     put(`/${old}`, `<!DOCTYPE html><html lang="en-US"><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="https://${site.domain}${to}"><meta http-equiv="refresh" content="0; url=${to}"><p>This page moved: <a href="${to}">go to it</a>.</p></html>\n`);
   }
+  // Jarvis, his team's assistant, reads the dates here. Never the body: some meetings carry a Zoom password
+  const dates = events.map(({ url, title, start, end, where: place }) => ({ url, title, start, end, where: place || '' }));
+  fs.writeFileSync(path.join(out, 'dates.json'), `${JSON.stringify(dates, null, 1)}\n`);
   if (site.live) fs.writeFileSync(path.join(out, 'CNAME'), `${site.domain}\n`);
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
 }

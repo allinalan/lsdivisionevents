@@ -10,6 +10,8 @@ Like moving house: the new house is furnished before the post is redirected, and
 4. **GitHub first:** set `live` to true in `src/site.json`, run the tests, push. Then repo Settings > Pages > Custom domain > `lsdivisionevents.com` > Save. Verify the domain on the
    account too (Settings > Pages > Verified domains; adds one TXT record). Doing this before the DNS stops anyone else
    claiming the address.
+   **Check `dates.json` before the DNS:** `docs/dates.json` must be in the pushed site and list the coming meetings. Jarvis
+   (allinalan/dante-jarvis, `lib/dates.js`) reads the important dates from https://lsdivisionevents.com/dates.json after the move.
 5. **Then the DNS.** Remove only the Squarespace website records (the "Squarespace Defaults" set), and add:
 
    | Type | Host | Value |
