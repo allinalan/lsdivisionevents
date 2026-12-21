@@ -7,7 +7,7 @@ Like moving house: the new house is furnished before the post is redirected, and
    it is registered there; "third-party" means it is registered elsewhere and the DNS is edited there instead.
 2. **Write down every DNS record as it is now** (a screenshot will do). MX and TXT records are e-mail: leave them alone.
 3. **Dante says yes to the new site** at its preview address.
-4. **GitHub first:** repo Settings > Pages > Custom domain > `lsdivisionevents.com` > Save. Verify the domain on the
+4. **GitHub first:** set `live` to true in `src/site.json`, run the tests, push. Then repo Settings > Pages > Custom domain > `lsdivisionevents.com` > Save. Verify the domain on the
    account too (Settings > Pages > Verified domains; adds one TXT record). Doing this before the DNS stops anyone else
    claiming the address.
 5. **Then the DNS.** Remove only the Squarespace website records (the "Squarespace Defaults" set), and add:

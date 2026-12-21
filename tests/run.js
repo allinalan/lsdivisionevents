@@ -15,7 +15,7 @@ const html = Object.fromEntries(files.map((f) => [f, fs.readFileSync(path.join(d
 let n = 0;
 const test = (name, fn) => { fn(); n += 1; console.log(`ok  ${name}`); };
 const exists = (href) => {
-  const p = href.split('#')[0].slice(1) || 'index';
+  const p = href.split('#')[0].replace(site.live ? '' : '/lsdivisionevents', '').slice(1) || 'index';
   return fs.existsSync(path.join(docs, p)) || fs.existsSync(path.join(docs, `${p}.html`));
 };
 
@@ -25,7 +25,14 @@ test('every page names the registered business in its footer (his texting approv
 test('every page links his privacy policy and terms', () => {
   for (const f of real) assert.ok(html[f].includes(site.privacy) && html[f].includes(site.terms), f);
 });
-test('the domain is his', () => assert.equal(fs.readFileSync(path.join(docs, 'CNAME'), 'utf8').trim(), 'lsdivisionevents.com'));
+test('live: on his domain. Not live: no domain claimed, hidden from search', () => {
+  assert.equal(site.domain, 'lsdivisionevents.com');
+  assert.equal(fs.existsSync(path.join(docs, 'CNAME')), site.live);
+  for (const f of real.filter((x) => x !== '404.html')) assert.equal(html[f].includes('content="noindex"'), !site.live, f);
+});
+test('every inside link starts in the right place', () => {
+  for (const f of files) for (const [, href] of html[f].matchAll(/(?:href|src)="(\/[^"]*)"/g)) assert.equal(href.startsWith('/lsdivisionevents/'), !site.live, `${f}: ${href}`);
+});
 test('every link and picture on the site exists', () => {
   for (const f of files) for (const [, href] of html[f].matchAll(/(?:href|src)="(\/[^"]*)"/g)) assert.ok(exists(href), `${f}: ${href}`);
 });

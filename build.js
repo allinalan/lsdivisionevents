@@ -2,7 +2,7 @@
 //   node build.js            the site, in docs/ (GitHub Pages serves it at lsdivisionevents.com)
 //   node build.js --preview  one private page holding every page, in preview/ (published as a Claude artifact)
 //
-//   src/site.json    name, domain, business name, menu, old addresses
+//   src/site.json    live (false: built for the test address, github.io/lsdivisionevents, hidden from search), name, domain, business name, menu, old addresses
 //   src/pages/*.html one page each; the first line is <!-- {"title": "...", "description": "..."} -->
 //   src/data/*.json  the lists: {{rows home}} in a page draws src/data/home.json; dates.json is the calendar
 const fs = require('fs');
@@ -78,6 +78,10 @@ function page(name) {
   return { name, ...JSON.parse(head[1]), body: body.trim() };
 }
 
+// At the test address the site sits in a folder, so every inside link starts with it
+const base = site.live ? '' : '/lsdivisionevents';
+const place = (html) => html.replace(/(href|src)="\/(?!\/)/g, `$1="${base}/`).replace(/(content="0; url=)\//g, `$1${base}/`);
+
 const nav = (here) => site.nav.map(([label, href]) => `<a href="${href}"${href === here ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('');
 const header = (here) => `<a class="skip" href="#main">Skip to content</a>
 <header class="top"><div class="bar"><a class="brand" href="/">${esc(site.name)}</a><button type="button" aria-expanded="false" aria-controls="menu">Menu</button></div><nav id="menu" aria-label="Main">${nav(here)}</nav></header>`;
@@ -125,15 +129,15 @@ if (preview) {
   for (const p of pages) {
     const here = p.name === 'index' ? '/' : `/${p.name}`;
     const meta = [p.description && `<meta name="description" content="${esc(p.description)}">`,
-      p.name === '404' ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="https://${site.domain}${here}">`].filter(Boolean).join('\n');
+      p.name === '404' || !site.live ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="https://${site.domain}${here}">`].filter(Boolean).join('\n');
     // /name.html answers at /name on GitHub Pages
-    fs.writeFileSync(path.join(out, `${p.name}.html`), doc(p.name === 'index' ? site.name : `${p.title} | ${site.name}`, meta, `${header(here)}\n<main id="main">\n${p.body}\n</main>\n${footer}`));
+    fs.writeFileSync(path.join(out, `${p.name}.html`), place(doc(p.name === 'index' ? site.name : `${p.title} | ${site.name}`, meta, `${header(here)}\n<main id="main">\n${p.body}\n</main>\n${footer}`)));
   }
   for (const [old, to] of Object.entries(site.moved)) {
     if (names.has(old)) throw new Error(`${old} is both a page and an old address`);
-    fs.writeFileSync(path.join(out, `${old}.html`), `<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="https://${site.domain}${to}"><meta http-equiv="refresh" content="0; url=${to}"><p>This page moved: <a href="${to}">go to it</a>.</p></html>\n`);
+    fs.writeFileSync(path.join(out, `${old}.html`), place(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Moved</title><link rel="canonical" href="https://${site.domain}${to}"><meta http-equiv="refresh" content="0; url=${to}"><p>This page moved: <a href="${to}">go to it</a>.</p></html>\n`));
   }
-  fs.writeFileSync(path.join(out, 'CNAME'), `${site.domain}\n`);
+  if (site.live) fs.writeFileSync(path.join(out, 'CNAME'), `${site.domain}\n`);
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
 }
 console.log(`built ${path.basename(out)}/: ${pages.length} pages`);
