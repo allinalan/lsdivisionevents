@@ -5,6 +5,8 @@ Like moving house: the new house is furnished before the post is redirected, and
 
 1. **Find out who holds the domain.** In Dante's Squarespace: Domains > lsdivisionevents.com. "Squarespace Domain" means
    it is registered there; "third-party" means it is registered elsewhere and the DNS is edited there instead.
+   Its nameservers were `ns-cloud-a1` to `a4.googledomains.com` on 2026-12-22: the old Google Domains, now run by
+   Squarespace Domains, so expect to edit the DNS in Squarespace.
 2. **Write down every DNS record as it is now** (a screenshot will do). MX and TXT records are e-mail: leave them alone.
 3. **Dante says yes to the new site** at its preview address.
 4. **GitHub first:** compare the old site with `src/` once more (anything he changed on Squarespace since 2026-12-21, the meetings above all, has to be carried over). Then set `live` to true in `src/site.json`, run the tests, push. Then repo Settings > Pages > Custom domain > `lsdivisionevents.com` > Save. Verify the domain on the
@@ -21,6 +23,7 @@ Like moving house: the new house is furnished before the post is redirected, and
    | A | @ | 185.199.110.153 |
    | A | @ | 185.199.111.153 |
    | CNAME | www | `allinalan.github.io` |
+   | CNAME | shifts | `53b7a8385e06f87f.vercel-dns-016.com.` (the Shift Board, not this site; if it is refused, `cname.vercel-dns.com.`) |
 
 6. **Check, up to 24 hours later:** the site opens at https://lsdivisionevents.com and https://www.lsdivisionevents.com,
    the footer says "D Reynolds Management INC", every old address still opens, and any e-mail at the domain still works.
